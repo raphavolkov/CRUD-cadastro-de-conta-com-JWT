@@ -363,17 +363,20 @@ Prefixo: `/api/auth`
 
 Atualizar nome e e-mail:
 
-````json
+```json
 {
   "name": "Novo Nome",
   "email": "novo@example.com"
 }
+```
 
 Também é possível atualizar somente a senha:
 
+```json
 {
   "password": "nova_senha_segura_123"
 }
+```
 
 A atualização exige autenticação. O usuário só pode alterar o próprio cadastro. Quando a senha é alterada, as sessões existentes são revogadas e é necessário realizar login novamente.
 
@@ -383,7 +386,7 @@ Os endpoints protegidos utilizam o cabeçalho:
 
 ```http
 Authorization: Bearer SEU_ACCESS_TOKEN
-````
+```
 
 ## Segurança
 
