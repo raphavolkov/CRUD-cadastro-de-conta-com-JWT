@@ -18,6 +18,7 @@ from ..repositories.auth_repository import (
     get_active_session_by_id,
     get_refresh_token,
     get_user_by_email,
+    revoke_all_user_sessions,
     revoke_refresh_token,
     revoke_refresh_tokens,
 )
@@ -31,6 +32,7 @@ from ..schemas import (
     UserCreate,
     UserLogin,
     UserResponse,
+    UserUpdate,
 )
 from ..security import (
     create_access_token,
@@ -257,6 +259,57 @@ def get_user_by_id(user_id: str, db: Session) -> User:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Usuário não encontrado."
         )
+
+    return user
+
+
+def update_user_profile(
+    user_id: str, user_data: UserUpdate, db: Session
+) -> UserResponse:
+    user = get_user_by_id(user_id, db)
+
+    fields = user_data.model_fields_set
+
+    if "email" in fields and user_data.email is not None:
+        email = str(user_data.email)
+
+        if email != user.email:
+            existing_user = get_user_by_email(db, email)
+
+            if existing_user:
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail="Email já cadastrado",
+                )
+
+    try:
+        if "name" in fields and user_data.name is not None:
+            user.name = user_data.name
+
+        if "email" in fields and user_data.email is not None:
+            user.email = str(user_data.email)
+
+        if "password" in fields and user_data.password is not None:
+            user.password_hash = hash_password(user_data.password)
+
+            revoke_all_user_sessions(db, user_id, datetime.now(UTC))
+
+        db.commit()
+        db.refresh(user)
+
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Email já cadastrado.",
+        ) from None
+
+    except SQLAlchemyError:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Erro ao atualizar o cadastro.",
+        ) from None
 
     return user
 

@@ -11,6 +11,7 @@ from app.schemas import (
     UserCreate,
     UserLogin,
     UserResponse,
+    UserUpdate,
 )
 
 
@@ -35,6 +36,59 @@ def test_user_create_email_invalido():
 def test_user_create_sem_nome():
     with pytest.raises(ValueError):
         UserCreate.model_validate({"email": "teste@teste.com", "password": "12345678"})
+
+
+def test_user_update_apenas_nome():
+    usuario = UserUpdate(name="Novo nome")
+    assert usuario.name == "Novo nome"
+
+
+def test_user_update_apenas_email():
+    usuario = UserUpdate(email="novo@email.com")
+    assert usuario.email == "novo@email.com"
+
+
+def test_user_update_apenas_senha():
+    usuario = UserUpdate(password="12345678")
+    assert usuario.password == "12345678"
+
+
+def test_user_update_varios_campos():
+    usuario = UserUpdate(name="Novo nome", email="novo@email.com", password="12345678")
+
+    assert usuario.name == "Novo nome"
+    assert usuario.email == "novo@email.com"
+    assert usuario.password == "12345678"
+
+
+def test_user_update_payload_vazio():
+    with pytest.raises(ValueError):
+        UserUpdate.model_validate({})
+
+
+def test_user_update_nome_nulo():
+    with pytest.raises(ValueError):
+        UserUpdate(name=None)
+
+
+def test_user_update_email_nulo():
+    with pytest.raises(ValueError):
+        UserUpdate(email=None)
+
+
+def test_user_update_senha_nula():
+    with pytest.raises(ValueError):
+        UserUpdate(password=None)
+
+
+def test_user_update_senha_curta():
+    with pytest.raises(ValueError):
+        UserUpdate(password="1234567")
+
+
+def test_user_update_rejeita_id():
+    with pytest.raises(ValueError):
+        UserUpdate.model_validate({"name": "Novo nome", "id": "123"})
 
 
 def test_user_login_valido():

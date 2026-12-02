@@ -1,12 +1,30 @@
 from datetime import datetime
 
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator
 
 
 class UserCreate(BaseModel):
     name: str
     email: EmailStr
     password: str = Field(..., min_length=8)
+
+
+class UserUpdate(BaseModel):
+    name: str | None = None
+    email: EmailStr | None = None
+    password: str | None = Field(default=None, min_length=8)
+
+    model_config = ConfigDict(extra="forbid")
+
+    @model_validator(mode="after")
+    def validate_update(self):
+        if not self.model_fields_set:
+            raise ValueError("Informe ao menos um campo para atualização.")
+
+        if any(getattr(self, field) is None for field in self.model_fields_set):
+            raise ValueError("Os campos enviados não podem ser nulos.")
+
+        return self
 
 
 class UserLogin(BaseModel):

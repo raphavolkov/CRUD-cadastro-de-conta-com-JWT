@@ -13,6 +13,7 @@ from ..schemas import (
     UserCreate,
     UserLogin,
     UserResponse,
+    UserUpdate,
 )
 from ..security import (
     get_current_session,
@@ -27,6 +28,7 @@ from ..services.auth_service import (
     logout_user,
     refresh_user,
     register_user,
+    update_user_profile,
 )
 
 router = APIRouter(prefix="/api/auth", tags=["Authentication"])
@@ -53,6 +55,15 @@ def login(request: Request, user_data: UserLogin, db: DbSession) -> Token:
 @router.get("/me", response_model=UserResponse)
 def get_me(user_id: CurrentUserId, db: DbSession):
     return get_user_by_id(user_id, db)
+
+
+@router.patch("/me", response_model=UserResponse)
+def update_me(
+    user_data: UserUpdate,
+    user_id: CurrentUserId,
+    db: DbSession,
+) -> UserResponse:
+    return update_user_profile(user_id, user_data, db)
 
 
 @router.post("/logout", response_model=MessageResponse)

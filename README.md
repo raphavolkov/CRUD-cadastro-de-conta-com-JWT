@@ -50,6 +50,9 @@ O projeto implementa autenticação JWT com Access Token e Refresh Token, gerenc
 - Rate limiting nos endpoints de cadastro, login e renovação de tokens.
 - Validação de dados com Pydantic.
 - Gerenciamento de estrutura do banco por meio de migrations com Alembic.
+- Atualização parcial do próprio cadastro (nome, e-mail e/ou senha).
+- Verificação de unicidade do e-mail durante a atualização.
+- Revogação das sessões e dos Refresh Tokens ativos quando a senha é alterada.
 
 ## Arquitetura do projeto
 
@@ -315,14 +318,15 @@ A partir dessa página, será possível utilizar as funcionalidades de cadastro,
 
 Prefixo: `/api/auth`
 
-| Método | Endpoint    | Descrição                                | Autenticação  |
-| ------ | ----------- | ---------------------------------------- | ------------- |
-| POST   | `/register` | Cadastra um usuário.                     | Não           |
-| POST   | `/login`    | Autentica um usuário.                    | Não           |
-| GET    | `/me`       | Retorna os dados do usuário autenticado. | Sim           |
-| POST   | `/logout`   | Encerra a sessão atual.                  | Sim           |
-| POST   | `/refresh`  | Renova os tokens de autenticação.        | Refresh Token |
-| GET    | `/logs`     | Consulta o histórico de acessos.         | Sim           |
+| Método | Endpoint    | Descrição                                                | Autenticação  |
+| ------ | ----------- | -------------------------------------------------------- | ------------- |
+| POST   | `/register` | Cadastra um usuário.                                     | Não           |
+| POST   | `/login`    | Autentica um usuário.                                    | Não           |
+| GET    | `/me`       | Retorna os dados do usuário autenticado.                 | Sim           |
+| POST   | `/logout`   | Encerra a sessão atual.                                  | Sim           |
+| POST   | `/refresh`  | Renova os tokens de autenticação.                        | Refresh Token |
+| GET    | `/logs`     | Consulta o histórico de acessos.                         | Sim           |
+| PATCH  | `/me`       | Atualiza parcialmente o cadastro do usuário autenticado. | Sim           |
 
 ### Exemplos de requisições
 
@@ -353,13 +357,33 @@ Prefixo: `/api/auth`
 }
 ```
 
+**Atualização de cadastro — PATCH `/api/auth/me`**
+
+É possível enviar um ou mais campos, conforme necessário.
+
+Atualizar nome e e-mail:
+
+````json
+{
+  "name": "Novo Nome",
+  "email": "novo@example.com"
+}
+
+Também é possível atualizar somente a senha:
+
+{
+  "password": "nova_senha_segura_123"
+}
+
+A atualização exige autenticação. O usuário só pode alterar o próprio cadastro. Quando a senha é alterada, as sessões existentes são revogadas e é necessário realizar login novamente.
+
 **Histórico de acessos — GET `/api/auth/logs?page=1&limit=10`**
 
 Os endpoints protegidos utilizam o cabeçalho:
 
 ```http
 Authorization: Bearer SEU_ACCESS_TOKEN
-```
+````
 
 ## Segurança
 
@@ -400,7 +424,7 @@ Para verificar a qualidade do código:
 ruff check .
 ```
 
-**Resultado da última execução registrada:** 116 testes aprovados.
+**Resultado da última execução:** 152 testes aprovados, com 100% de cobertura de código e branches.
 
 ## Observações
 

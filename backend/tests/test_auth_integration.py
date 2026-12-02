@@ -1316,6 +1316,579 @@ def test_buscar_logs_total_consistente_entre_paginas(client: TestClient) -> None
     assert len(dados3["items"]) == 2
 
 
+def test_atualizar_proprio_nome(client: TestClient) -> None:
+    payload = {
+        "name": "Nome Original",
+        "email": "original@email.com",
+        "password": "Senha123456",
+    }
+
+    cadastro = client.post("/api/auth/register", json=payload)
+    assert cadastro.status_code == 201
+
+    login = client.post(
+        "/api/auth/login",
+        json={"email": payload["email"], "password": payload["password"]},
+    )
+    assert login.status_code == 200
+
+    token = login.json()["access_token"]
+    headers = {"Authorization": f"Bearer {token}"}
+
+    response = client.patch(
+        "/api/auth/me", json={"name": "Nome atualizado"}, headers=headers
+    )
+
+    assert response.status_code == 200
+    assert response.json()["name"] == "Nome atualizado"
+    assert response.json()["email"] == payload["email"]
+    assert "password_hash" not in response.json()
+
+    consulta = client.get("/api/auth/me", headers=headers)
+    assert consulta.status_code == 200
+
+
+def test_atualizar_propria_senha(client: TestClient) -> None:
+    payload = {
+        "name": "Nome Original",
+        "email": "original@email.com",
+        "password": "Senha123456",
+    }
+
+    cadastro = client.post("/api/auth/register", json=payload)
+    assert cadastro.status_code == 201
+
+    login = client.post(
+        "/api/auth/login",
+        json={"email": payload["email"], "password": payload["password"]},
+    )
+    assert login.status_code == 200
+
+    token = login.json()["access_token"]
+    headers = {"Authorization": f"Bearer {token}"}
+
+    response = client.patch(
+        "/api/auth/me",
+        json={"password": "NovaSenha123"},
+        headers=headers,
+    )
+
+    assert response.status_code == 200
+    assert response.json()["name"] == payload["name"]
+    assert response.json()["email"] == payload["email"]
+    assert "password_hash" not in response.json()
+
+    consulta = client.get("/api/auth/me", headers=headers)
+    assert consulta.status_code == 401
+
+    login_antigo = client.post(
+        "/api/auth/login",
+        json={"email": payload["email"], "password": payload["password"]},
+    )
+    assert login_antigo.status_code == 401
+
+    login_novo = client.post(
+        "/api/auth/login",
+        json={"email": payload["email"], "password": "NovaSenha123"},
+    )
+    assert login_novo.status_code == 200
+
+
+def test_atualizar_proprio_email(client: TestClient) -> None:
+    payload = {
+        "name": "Nome Original",
+        "email": "original@email.com",
+        "password": "Senha123456",
+    }
+
+    cadastro = client.post("/api/auth/register", json=payload)
+    assert cadastro.status_code == 201
+
+    login = client.post(
+        "/api/auth/login",
+        json={"email": payload["email"], "password": payload["password"]},
+    )
+    assert login.status_code == 200
+
+    token = login.json()["access_token"]
+    headers = {"Authorization": f"Bearer {token}"}
+
+    response = client.patch(
+        "/api/auth/me", json={"email": "novo@email.com"}, headers=headers
+    )
+
+    assert response.status_code == 200
+    assert response.json()["name"] == payload["name"]
+    assert response.json()["email"] == "novo@email.com"
+    assert "password_hash" not in response.json()
+
+    consulta = client.get("/api/auth/me", headers=headers)
+    assert consulta.status_code == 200
+
+
+def test_atualizar_proprio_nome_e_email(client: TestClient) -> None:
+    payload = {
+        "name": "Nome Original",
+        "email": "original@email.com",
+        "password": "Senha123456",
+    }
+
+    cadastro = client.post("/api/auth/register", json=payload)
+    assert cadastro.status_code == 201
+
+    login = client.post(
+        "/api/auth/login",
+        json={"email": payload["email"], "password": payload["password"]},
+    )
+    assert login.status_code == 200
+
+    token = login.json()["access_token"]
+    headers = {"Authorization": f"Bearer {token}"}
+
+    response = client.patch(
+        "/api/auth/me",
+        json={
+            "name": "Nome atualizado",
+            "email": "novo@email.com",
+        },
+        headers=headers,
+    )
+
+    assert response.status_code == 200
+    assert response.json()["name"] == "Nome atualizado"
+    assert response.json()["email"] == "novo@email.com"
+    assert "password_hash" not in response.json()
+
+    consulta = client.get("/api/auth/me", headers=headers)
+    assert consulta.status_code == 200
+
+
+def test_atualizar_nome_email_e_senha(client: TestClient) -> None:
+    payload = {
+        "name": "Nome Original",
+        "email": "original@email.com",
+        "password": "Senha123456",
+    }
+
+    cadastro = client.post("/api/auth/register", json=payload)
+    assert cadastro.status_code == 201
+
+    login = client.post(
+        "/api/auth/login",
+        json={"email": payload["email"], "password": payload["password"]},
+    )
+    assert login.status_code == 200
+
+    token = login.json()["access_token"]
+    headers = {"Authorization": f"Bearer {token}"}
+
+    response = client.patch(
+        "/api/auth/me",
+        json={
+            "name": "Nome atualizado",
+            "email": "novo@email.com",
+            "password": "NovaSenha123",
+        },
+        headers=headers,
+    )
+
+    assert response.status_code == 200
+    assert response.json()["name"] == "Nome atualizado"
+    assert response.json()["email"] == "novo@email.com"
+    assert "password_hash" not in response.json()
+
+    consulta = client.get("/api/auth/me", headers=headers)
+    assert consulta.status_code == 401
+
+    login_antigo = client.post(
+        "/api/auth/login",
+        json={"email": payload["email"], "password": payload["password"]},
+    )
+    assert login_antigo.status_code == 401
+
+    login_novo = client.post(
+        "/api/auth/login",
+        json={"email": "novo@email.com", "password": "NovaSenha123"},
+    )
+    assert login_novo.status_code == 200
+
+
+def test_atualizar_email_ja_cadastrado(client: TestClient) -> None:
+    usuario1 = {
+        "name": "Usuario 1",
+        "email": "usuario1@email.com",
+        "password": "Senha123456",
+    }
+
+    usuario2 = {
+        "name": "Usuario 2",
+        "email": "usuario2@email.com",
+        "password": "Senha123456",
+    }
+
+    cadastro1 = client.post("/api/auth/register", json=usuario1)
+    assert cadastro1.status_code == 201
+
+    cadastro2 = client.post("/api/auth/register", json=usuario2)
+    assert cadastro2.status_code == 201
+
+    login = client.post(
+        "/api/auth/login",
+        json={"email": usuario1["email"], "password": usuario1["password"]},
+    )
+    assert login.status_code == 200
+
+    token = login.json()["access_token"]
+    headers = {"Authorization": f"Bearer {token}"}
+
+    response = client.patch(
+        "/api/auth/me",
+        json={"email": usuario2["email"]},
+        headers=headers,
+    )
+
+    assert response.status_code == 409
+    assert response.json()["detail"] == "Email já cadastrado"
+
+
+def test_atualizar_perfil_sem_token(client: TestClient) -> None:
+    response = client.patch(
+        "/api/auth/me",
+        json={"name": "Nome não autorizado"},
+    )
+
+    assert response.status_code == 401
+
+
+def test_atualizar_perfil_com_payload_vazio(client: TestClient) -> None:
+    payload = {
+        "name": "Usuario",
+        "email": "usuario@email.com",
+        "password": "Senha123456",
+    }
+
+    cadastro = client.post("/api/auth/register", json=payload)
+    assert cadastro.status_code == 201
+
+    login = client.post(
+        "/api/auth/login",
+        json={"email": payload["email"], "password": payload["password"]},
+    )
+    assert login.status_code == 200
+
+    token = login.json()["access_token"]
+
+    response = client.patch(
+        "/api/auth/me",
+        json={},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+
+    assert response.status_code == 422
+
+
+def test_atualizar_perfil_com_nome_nulo(client: TestClient) -> None:
+    payload = {
+        "name": "Usuario",
+        "email": "usuario@email.com",
+        "password": "Senha123456",
+    }
+
+    cadastro = client.post("/api/auth/register", json=payload)
+    assert cadastro.status_code == 201
+
+    login = client.post(
+        "/api/auth/login",
+        json={"email": payload["email"], "password": payload["password"]},
+    )
+    assert login.status_code == 200
+
+    token = login.json()["access_token"]
+
+    response = client.patch(
+        "/api/auth/me",
+        json={"name": None},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+
+    assert response.status_code == 422
+
+
+def test_atualizar_perfil_rejeita_id(client: TestClient) -> None:
+    payload = {
+        "name": "Usuario",
+        "email": "usuario@email.com",
+        "password": "Senha123456",
+    }
+
+    cadastro = client.post("/api/auth/register", json=payload)
+    assert cadastro.status_code == 201
+
+    login = client.post(
+        "/api/auth/login",
+        json={"email": payload["email"], "password": payload["password"]},
+    )
+    assert login.status_code == 200
+
+    token = login.json()["access_token"]
+
+    response = client.patch(
+        "/api/auth/me",
+        json={"name": "Nome alterado", "id": "outro-id"},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+
+    assert response.status_code == 422
+
+
+def test_atualizar_perfil_com_email_invalido(client: TestClient) -> None:
+    payload = {
+        "name": "Usuario",
+        "email": "usuario@email.com",
+        "password": "Senha123456",
+    }
+
+    cadastro = client.post("/api/auth/register", json=payload)
+    assert cadastro.status_code == 201
+
+    login = client.post(
+        "/api/auth/login",
+        json={"email": payload["email"], "password": payload["password"]},
+    )
+    assert login.status_code == 200
+
+    token = login.json()["access_token"]
+
+    response = client.patch(
+        "/api/auth/me",
+        json={"email": "email-invalido"},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+
+    assert response.status_code == 422
+
+
+def test_atualizar_perfil_com_senha_curta(client: TestClient) -> None:
+    payload = {
+        "name": "Usuario",
+        "email": "usuario@email.com",
+        "password": "Senha123456",
+    }
+
+    cadastro = client.post("/api/auth/register", json=payload)
+    assert cadastro.status_code == 201
+
+    login = client.post(
+        "/api/auth/login",
+        json={"email": payload["email"], "password": payload["password"]},
+    )
+    assert login.status_code == 200
+
+    token = login.json()["access_token"]
+
+    response = client.patch(
+        "/api/auth/me",
+        json={"password": "1234567"},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+
+    assert response.status_code == 422
+
+
+def test_atualizar_perfil_trata_integrity_error(
+    client: TestClient,
+    db: Session,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    payload = {
+        "name": "Usuario Teste",
+        "email": "usuario@email.com",
+        "password": "Senha123456",
+    }
+
+    cadastro = client.post("/api/auth/register", json=payload)
+    assert cadastro.status_code == 201
+
+    login = client.post(
+        "/api/auth/login",
+        json={"email": payload["email"], "password": payload["password"]},
+    )
+    assert login.status_code == 200
+
+    headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
+
+    def falhar_commit() -> None:
+        raise IntegrityError(
+            "UPDATE users",
+            {},
+            Exception("unique constraint"),
+        )
+
+    monkeypatch.setattr(db, "commit", falhar_commit)
+
+    response = client.patch(
+        "/api/auth/me",
+        json={"email": "novo@email.com"},
+        headers=headers,
+    )
+
+    assert response.status_code == 409
+    assert response.json()["detail"] == "Email já cadastrado."
+
+
+def test_atualizar_perfil_trata_erro_banco(
+    client: TestClient,
+    db: Session,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from sqlalchemy.exc import SQLAlchemyError
+
+    payload = {
+        "name": "Usuario Teste",
+        "email": "usuario@email.com",
+        "password": "Senha123456",
+    }
+
+    cadastro = client.post("/api/auth/register", json=payload)
+    assert cadastro.status_code == 201
+
+    login = client.post(
+        "/api/auth/login",
+        json={"email": payload["email"], "password": payload["password"]},
+    )
+    assert login.status_code == 200
+
+    headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
+
+    def falhar_commit() -> None:
+        raise SQLAlchemyError("Falha simulada no banco")
+
+    monkeypatch.setattr(db, "commit", falhar_commit)
+
+    response = client.patch(
+        "/api/auth/me",
+        json={"name": "Novo Nome"},
+        headers=headers,
+    )
+
+    assert response.status_code == 500
+    assert response.json()["detail"] == "Erro ao atualizar o cadastro."
+
+
+def test_atualizar_senha_revoga_refresh_token(client: TestClient) -> None:
+    payload = {
+        "name": "Usuario",
+        "email": "usuario@email.com",
+        "password": "Senha123456",
+    }
+
+    cadastro = client.post("/api/auth/register", json=payload)
+    assert cadastro.status_code == 201
+
+    login = client.post(
+        "/api/auth/login",
+        json={"email": payload["email"], "password": payload["password"]},
+    )
+    assert login.status_code == 200
+
+    tokens = login.json()
+    access_token = tokens["access_token"]
+    refresh_token = tokens["refresh_token"]
+
+    response = client.patch(
+        "/api/auth/me",
+        json={"password": "NovaSenha123"},
+        headers={"Authorization": f"Bearer {access_token}"},
+    )
+
+    assert response.status_code == 200
+
+    refresh = client.post(
+        "/api/auth/refresh",
+        json={"refresh_token": refresh_token},
+    )
+
+    assert refresh.status_code == 401
+
+
+def test_atualizar_proprio_email_sem_alteracao(client: TestClient) -> None:
+    payload = {
+        "name": "Nome Original",
+        "email": "original@email.com",
+        "password": "Senha123456",
+    }
+
+    cadastro = client.post("/api/auth/register", json=payload)
+    assert cadastro.status_code == 201
+
+    login = client.post(
+        "/api/auth/login",
+        json={"email": payload["email"], "password": payload["password"]},
+    )
+    assert login.status_code == 200
+
+    token = login.json()["access_token"]
+    headers = {"Authorization": f"Bearer {token}"}
+
+    response = client.patch(
+        "/api/auth/me",
+        json={"email": payload["email"]},
+        headers=headers,
+    )
+
+    assert response.status_code == 200
+    assert response.json()["email"] == payload["email"]
+
+    consulta = client.get("/api/auth/me", headers=headers)
+    assert consulta.status_code == 200
+
+
+def test_usuario_nao_altera_cadastro_de_outro_usuario(
+    client: TestClient,
+) -> None:
+    usuario1 = {
+        "name": "Usuario 1",
+        "email": "usuario1@email.com",
+        "password": "Senha123456",
+    }
+
+    usuario2 = {
+        "name": "Usuario 2",
+        "email": "usuario2@email.com",
+        "password": "Senha123456",
+    }
+
+    cadastro1 = client.post("/api/auth/register", json=usuario1)
+    assert cadastro1.status_code == 201
+
+    cadastro2 = client.post("/api/auth/register", json=usuario2)
+    assert cadastro2.status_code == 201
+
+    login = client.post(
+        "/api/auth/login",
+        json={"email": usuario1["email"], "password": usuario1["password"]},
+    )
+    assert login.status_code == 200
+
+    token = login.json()["access_token"]
+    headers = {"Authorization": f"Bearer {token}"}
+
+    response = client.patch(
+        "/api/auth/me",
+        json={"name": "Nome alterado"},
+        headers=headers,
+    )
+
+    assert response.status_code == 200
+    assert response.json()["email"] == usuario1["email"]
+
+    consulta = client.get("/api/auth/me", headers=headers)
+
+    assert consulta.status_code == 200
+    assert consulta.json()["name"] == "Nome alterado"
+    assert consulta.json()["email"] != usuario2["email"]
+
+
 def test_refresh_token_sucesso(client: TestClient) -> None:
     payload = {
         "name": "teste",
