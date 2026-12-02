@@ -1,164 +1,11 @@
 document.addEventListener("DOMContentLoaded", async () => {
+  const { API_BASE_URL, LOGIN_PAGE_URL, DASHBOARD_PAGE_URL, showToast, readJsonResponse, authenticatedFetch, setupLogoutButton } = window.AuthSystem;
+
   const registerForm = document.querySelector("#register-form");
   const loginForm = document.querySelector("#login-form");
-  const logoutButton = document.querySelector("#logout-btn");
   const logsTableBody = document.querySelector("#logs-table-body");
-  let refreshPromise = null;
 
-  const API_BASE_URL = "http://127.0.0.1:8000";
-
-  const LOGIN_PAGE_URL = "./login.html";
-  const DASHBOARD_PAGE_URL = "./dashboard.html";
-
-  function showToast(message, type = "success") {
-    let container = document.querySelector("#toast-container");
-
-    if (!container) {
-      container = document.createElement("div");
-      container.id = "toast-container";
-      container.className = "fixed top-4 right-4 z-50 flex flex-col gap-2";
-      document.body.appendChild(container);
-    }
-
-    const colors = {
-      success: "bg-green-600",
-      error: "bg-red-600",
-    };
-
-    const toast = document.createElement("div");
-
-    toast.className = `${colors[type]} text-white px-4 py-3 rounded-lg shadow-lg whitespace-pre-line transition-opacity duration-300`;
-    toast.textContent = message;
-
-    container.appendChild(toast);
-
-    setTimeout(() => {
-      toast.classList.add("opacity-0");
-
-      setTimeout(() => {
-        toast.remove();
-      }, 300);
-    }, 3000);
-  }
-
-  async function readJsonResponse(response) {
-    try {
-      return await response.json();
-    } catch {
-      return {};
-    }
-  }
-
-  async function refreshAccessToken() {
-    if (refreshPromise) {
-      return refreshPromise;
-    }
-
-    refreshPromise = (async () => {
-      const refreshToken = localStorage.getItem("refresh_token");
-
-      if (!refreshToken) {
-        return { success: false, invalidSession: true };
-      }
-
-      try {
-        const response = await fetch(`${API_BASE_URL}/api/auth/refresh`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            refresh_token: refreshToken,
-          }),
-        });
-
-        if (response.status === 401) {
-          return { success: false, invalidSession: true };
-        }
-
-        if (!response.ok) {
-          console.error("Falha ao renovar tokens:", response.status);
-
-          return { success: false, invalidSession: false };
-        }
-
-        const data = await readJsonResponse(response);
-
-        if (typeof data.access_token !== "string" || !data.access_token || typeof data.refresh_token !== "string" || !data.refresh_token) {
-          console.error("Resposta inválida ao renovar tokens.");
-
-          return { success: false, invalidSession: false };
-        }
-
-        localStorage.setItem("token", data.access_token);
-        localStorage.setItem("refresh_token", data.refresh_token);
-
-        return { success: true, invalidSession: false };
-      } catch (error) {
-        console.error("Erro ao renovar os tokens:", error);
-
-        return { success: false, invalidSession: false };
-      }
-    })();
-
-    try {
-      return await refreshPromise;
-    } finally {
-      refreshPromise = null;
-    }
-  }
-
-  async function authenticatedFetch(url, options = {}) {
-    const sendRequest = () => {
-      const token = localStorage.getItem("token");
-
-      const headers = {
-        ...options.headers,
-      };
-
-      if (token) {
-        headers.Authorization = `Bearer ${token}`;
-      }
-
-      return fetch(url, {
-        ...options,
-        headers,
-      });
-    };
-
-    const clearSession = () => {
-      localStorage.removeItem("token");
-      localStorage.removeItem("refresh_token");
-      localStorage.removeItem("loggedUser");
-
-      window.location.replace(LOGIN_PAGE_URL);
-    };
-
-    let response = await sendRequest();
-
-    if (response.status !== 401) {
-      return response;
-    }
-
-    const refreshResult = await refreshAccessToken();
-
-    if (!refreshResult.success) {
-      if (refreshResult.invalidSession) {
-        clearSession();
-        return response;
-      }
-
-      throw new Error("Não foi possível renovar a sessão temporariamente. Tente novamente.");
-    }
-
-    response = await sendRequest();
-
-    if (response.status === 401) {
-      clearSession();
-    }
-
-    return response;
-  }
+  setupLogoutButton();
 
   if (registerForm) {
     registerForm.addEventListener("submit", async (event) => {
@@ -185,11 +32,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           headers: {
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({
-            name: name,
-            email: email,
-            password: password,
-          }),
+          body: JSON.stringify({ name, email, password }),
         });
 
         const data = await readJsonResponse(response);
@@ -201,9 +44,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         if (!response.ok) {
           if (Array.isArray(data.detail)) {
-            const mensagens = data.detail.map((item) => item.msg).join("\n");
-
-            showToast(mensagens || "Dados inválidos.", "error");
+            const messages = data.detail.map((item) => item.msg).join("\n");
+            showToast(messages || "Dados inválidos.", "error");
           } else {
             showToast(data.detail || "Erro ao criar conta.", "error");
           }
@@ -217,8 +59,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           window.location.assign(LOGIN_PAGE_URL);
         }, 2000);
       } catch (error) {
-        console.error("Erro:", error);
-
+        console.error("Erro ao cadastrar:", error);
         showToast("Não foi possível conectar com a API.", "error");
       }
     });
@@ -242,10 +83,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           headers: {
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({
-            email: email,
-            password: password,
-          }),
+          body: JSON.stringify({ email, password }),
         });
 
         const data = await readJsonResponse(response);
@@ -257,11 +95,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         if (!response.ok) {
           if (Array.isArray(data.detail)) {
-            const mensagens = data.detail.map((item) => item.msg).join("\n");
-
-            showToast(mensagens || "Dados inválidos.", "error");
+            const messages = data.detail.map((item) => item.msg).join("\n");
+            showToast(messages || "Dados inválidos.", "error");
           } else {
-            showToast(data.detail || "Email ou senha inválidos.", "error");
+            showToast(data.detail || "E-mail ou senha inválidos.", "error");
           }
 
           return;
@@ -269,7 +106,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         if (typeof data.access_token !== "string" || !data.access_token || typeof data.refresh_token !== "string" || !data.refresh_token) {
           console.error("Resposta inválida recebida no login.");
-
           showToast("Não foi possível concluir o login. Tente novamente.", "error");
           return;
         }
@@ -281,8 +117,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         window.location.replace(DASHBOARD_PAGE_URL);
       } catch (error) {
-        console.error("Erro:", error);
-
+        console.error("Erro ao fazer login:", error);
         showToast("Não foi possível conectar com a API.", "error");
       }
     });
@@ -292,14 +127,15 @@ document.addEventListener("DOMContentLoaded", async () => {
     const token = localStorage.getItem("token");
     const refreshToken = localStorage.getItem("refresh_token");
 
-    let currentPage = 1;
-    const limit = 10;
-    let totalPages = null;
-    let isLoadingLogs = false;
-
     const prevPageButton = document.querySelector("#prev-page");
     const nextPageButton = document.querySelector("#next-page");
     const paginationInfo = document.querySelector("#pagination-info");
+
+    const limit = 10;
+
+    let currentPage = 1;
+    let totalPages = null;
+    let isLoadingLogs = false;
 
     if (!token && !refreshToken) {
       window.location.replace(LOGIN_PAGE_URL);
@@ -307,9 +143,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     try {
-      const response = await authenticatedFetch(`${API_BASE_URL}/api/auth/me`, {
-        method: "GET",
-      });
+      const response = await authenticatedFetch(`${API_BASE_URL}/api/auth/me`, { method: "GET" });
 
       const data = await readJsonResponse(response);
 
@@ -341,9 +175,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         nextPageButton.disabled = true;
 
         try {
-          const logsResponse = await authenticatedFetch(`${API_BASE_URL}/api/auth/logs?page=${page}&limit=${limit}`, {
-            method: "GET",
-          });
+          const logsResponse = await authenticatedFetch(`${API_BASE_URL}/api/auth/logs?page=${page}&limit=${limit}`, { method: "GET" });
 
           const logs = await readJsonResponse(logsResponse);
 
@@ -433,7 +265,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             const logoutCell = document.createElement("td");
             logoutCell.className = `px-6 py-4 ${log.logout_at === null ? "text-green-600" : ""}`;
 
-            logoutCell.textContent = log.logout_at === null ? "Sessão Ativa" : logoutDate ? logoutDate.toLocaleString("pt-BR") : "Data inválida";
+            logoutCell.textContent = log.logout_at === null ? "Sessão ativa" : logoutDate ? logoutDate.toLocaleString("pt-BR") : "Data inválida";
 
             row.appendChild(userCell);
             row.appendChild(loginCell);
@@ -470,64 +302,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       loadLogs(currentPage);
     } catch (error) {
-      console.error("Erro:", error);
-
+      console.error("Erro ao carregar dashboard:", error);
       showToast("Não foi possível conectar com a API.", "error");
     }
-  }
-
-  if (logoutButton) {
-    let isLoggingOut = false;
-
-    logoutButton.addEventListener("click", async () => {
-      if (isLoggingOut) {
-        return;
-      }
-
-      const token = localStorage.getItem("token");
-
-      if (!token) {
-        window.location.replace(LOGIN_PAGE_URL);
-        return;
-      }
-
-      isLoggingOut = true;
-      logoutButton.disabled = true;
-
-      try {
-        const response = await authenticatedFetch(`${API_BASE_URL}/api/auth/logout`, {
-          method: "POST",
-        });
-
-        const data = await readJsonResponse(response);
-
-        if (!response.ok) {
-          console.error("Erro ao fazer logout:", data);
-
-          showToast(data.detail || "Erro ao sair da conta.", "error");
-
-          return;
-        }
-
-        localStorage.removeItem("token");
-        localStorage.removeItem("refresh_token");
-        localStorage.removeItem("loggedUser");
-
-        showToast("Você saiu da conta.");
-
-        setTimeout(() => {
-          window.location.replace(LOGIN_PAGE_URL);
-        }, 1500);
-      } catch (error) {
-        console.error("Erro:", error);
-
-        showToast("Não foi possível conectar com a API.", "error");
-      } finally {
-        if (localStorage.getItem("token")) {
-          isLoggingOut = false;
-          logoutButton.disabled = false;
-        }
-      }
-    });
   }
 });

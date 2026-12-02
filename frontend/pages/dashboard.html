@@ -5,18 +5,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Dashboard - AuthSystem</title>
 
-    <!-- Tailwind CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="../css/style.css" />
   </head>
+
   <body class="bg-gray-50 pt-20">
     <header class="fixed top-0 start-0 z-20 w-full border-b border-gray-200 bg-white">
       <nav class="mx-auto flex max-w-screen-xl items-center justify-between p-4">
         <span class="text-xl font-bold text-gray-900">AuthSystem</span>
 
         <div class="flex items-center space-x-4">
-          <span id="user-email" class="text-sm text-gray-600 font-medium">usuario@email.com</span>
-          <button id="logout-btn" class="rounded-lg bg-red-500 px-3 py-1.5 text-sm font-medium text-white hover:bg-red-600 transition">Sair</button>
+          <span id="user-email" class="text-sm font-medium text-gray-600"> usuario@email.com </span>
+
+          <a href="./profile.html" class="rounded-lg bg-blue-600 px-3 py-1.5 text-sm font-medium text-white transition hover:bg-blue-700"> Meu perfil </a>
+
+          <button id="logout-btn" class="rounded-lg bg-red-500 px-3 py-1.5 text-sm font-medium text-white transition hover:bg-red-600">Sair</button>
         </div>
       </nav>
     </header>
@@ -24,6 +27,7 @@
     <main class="mx-auto max-w-4xl px-4 py-8">
       <div class="mb-6">
         <h1 class="text-2xl font-bold text-gray-900">Histórico de Acessos</h1>
+
         <p class="text-sm text-gray-500">Registro de entradas e saídas no sistema</p>
       </div>
 
@@ -68,6 +72,7 @@
       </div>
     </main>
 
+    <script src="../scripts/auth.js"></script>
     <script src="../scripts/app.js"></script>
   </body>
 </html>

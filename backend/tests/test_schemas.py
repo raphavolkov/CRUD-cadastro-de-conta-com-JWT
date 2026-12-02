@@ -49,16 +49,27 @@ def test_user_update_apenas_email():
 
 
 def test_user_update_apenas_senha():
-    usuario = UserUpdate(password="12345678")
+    usuario = UserUpdate(
+        password="12345678",
+        current_password="SenhaAtual123",
+    )
+
     assert usuario.password == "12345678"
+    assert usuario.current_password == "SenhaAtual123"
 
 
 def test_user_update_varios_campos():
-    usuario = UserUpdate(name="Novo nome", email="novo@email.com", password="12345678")
+    usuario = UserUpdate(
+        name="Novo nome",
+        email="novo@email.com",
+        password="12345678",
+        current_password="SenhaAtual123",
+    )
 
     assert usuario.name == "Novo nome"
     assert usuario.email == "novo@email.com"
     assert usuario.password == "12345678"
+    assert usuario.current_password == "SenhaAtual123"
 
 
 def test_user_update_payload_vazio():
@@ -89,6 +100,16 @@ def test_user_update_senha_curta():
 def test_user_update_rejeita_id():
     with pytest.raises(ValueError):
         UserUpdate.model_validate({"name": "Novo nome", "id": "123"})
+
+
+def test_user_update_senha_sem_senha_atual():
+    with pytest.raises(ValueError, match="Informe a senha atual"):
+        UserUpdate(password="NovaSenha123")
+
+
+def test_user_update_senha_atual_sem_nova_senha():
+    with pytest.raises(ValueError, match="só deve ser informada"):
+        UserUpdate(current_password="SenhaAtual123")
 
 
 def test_user_login_valido():

@@ -138,13 +138,9 @@ def get_refresh_token(
 
 
 def get_access_logs_paginated(
-    db: Session, user_id: str, offset: int, limit: int
+    db: Session, offset: int, limit: int
 ) -> tuple[int, Result[tuple[User, AccessLog]]]:
-    query = (
-        select(User, AccessLog)
-        .join(AccessLog, AccessLog.user_id == User.id)
-        .where(AccessLog.user_id == user_id)
-    )
+    query = select(User, AccessLog).join(AccessLog, AccessLog.user_id == User.id)
 
     total = db.scalar(select(func.count()).select_from(query.subquery())) or 0
 

@@ -13,6 +13,7 @@ class UserUpdate(BaseModel):
     name: str | None = None
     email: EmailStr | None = None
     password: str | None = Field(default=None, min_length=8)
+    current_password: str | None = None
 
     model_config = ConfigDict(extra="forbid")
 
@@ -23,6 +24,12 @@ class UserUpdate(BaseModel):
 
         if any(getattr(self, field) is None for field in self.model_fields_set):
             raise ValueError("Os campos enviados não podem ser nulos.")
+
+        if "password" in self.model_fields_set:
+            if "current_password" not in self.model_fields_set:
+                raise ValueError("Informe a senha atual para alterar a senha.")
+        elif "current_password" in self.model_fields_set:
+            raise ValueError("A senha atual só deve ser informada ao alterar a senha.")
 
         return self
 

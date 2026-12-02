@@ -427,7 +427,7 @@ Para verificar a qualidade do código:
 ruff check .
 ```
 
-**Resultado da última execução:** 152 testes aprovados, com 100% de cobertura de código e branches.
+**Resultado da última execução:** 155 testes aprovados, com 100% de cobertura de código e branches.
 
 ## Observações
 

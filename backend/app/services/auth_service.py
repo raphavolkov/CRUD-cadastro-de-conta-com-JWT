@@ -270,6 +270,15 @@ def update_user_profile(
 
     fields = user_data.model_fields_set
 
+    if "password" in fields:
+        if not user_data.current_password or not verify_password(
+            user_data.current_password, user.password_hash
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Senha atual incorreta.",
+            )
+
     if "email" in fields and user_data.email is not None:
         email = str(user_data.email)
 
@@ -336,7 +345,6 @@ def get_access_logs(
 
     total, logs = get_access_logs_paginated(
         db,
-        user_id,
         offset,
         limit,
     )

@@ -1078,7 +1078,7 @@ def test_buscar_logs_de_multiplos_usuarios(client: TestClient) -> None:
     emails = [log["email"] for log in data["items"]]
 
     assert usuario1["email"] in emails
-    assert usuario2["email"] not in emails
+    assert usuario2["email"] in emails
 
 
 def test_buscar_logs_com_pagina_negativa(client: TestClient) -> None:
@@ -1369,7 +1369,10 @@ def test_atualizar_propria_senha(client: TestClient) -> None:
 
     response = client.patch(
         "/api/auth/me",
-        json={"password": "NovaSenha123"},
+        json={
+            "password": "NovaSenha123",
+            "current_password": "Senha123456",
+        },
         headers=headers,
     )
 
@@ -1488,6 +1491,7 @@ def test_atualizar_nome_email_e_senha(client: TestClient) -> None:
             "name": "Nome atualizado",
             "email": "novo@email.com",
             "password": "NovaSenha123",
+            "current_password": "Senha123456",
         },
         headers=headers,
     )
@@ -1797,7 +1801,10 @@ def test_atualizar_senha_revoga_refresh_token(client: TestClient) -> None:
 
     response = client.patch(
         "/api/auth/me",
-        json={"password": "NovaSenha123"},
+        json={
+            "password": "NovaSenha123",
+            "current_password": "Senha123456",
+        },
         headers={"Authorization": f"Bearer {access_token}"},
     )
 
@@ -1887,6 +1894,43 @@ def test_usuario_nao_altera_cadastro_de_outro_usuario(
     assert consulta.status_code == 200
     assert consulta.json()["name"] == "Nome alterado"
     assert consulta.json()["email"] != usuario2["email"]
+
+
+def test_atualizar_senha_com_senha_atual_incorreta(
+    client: TestClient,
+) -> None:
+    payload = {
+        "name": "Nome Original",
+        "email": "original@email.com",
+        "password": "Senha123456",
+    }
+
+    cadastro = client.post("/api/auth/register", json=payload)
+    assert cadastro.status_code == 201
+
+    login = client.post(
+        "/api/auth/login",
+        json={"email": payload["email"], "password": payload["password"]},
+    )
+    assert login.status_code == 200
+
+    token = login.json()["access_token"]
+    headers = {"Authorization": f"Bearer {token}"}
+
+    response = client.patch(
+        "/api/auth/me",
+        json={
+            "password": "NovaSenha123",
+            "current_password": "SenhaErrada123",
+        },
+        headers=headers,
+    )
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == "Senha atual incorreta."
+
+    consulta = client.get("/api/auth/me", headers=headers)
+    assert consulta.status_code == 200
 
 
 def test_refresh_token_sucesso(client: TestClient) -> None:
