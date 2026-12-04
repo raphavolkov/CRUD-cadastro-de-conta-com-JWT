@@ -3,12 +3,22 @@ from fastapi.middleware.cors import CORSMiddleware
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
+from .core.config import CORS_ORIGINS
 from .limiter import limiter
 from .routers import auth
 
 app = FastAPI()
 
 app.state.limiter = limiter
+
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=CORS_ORIGINS,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 
 def rate_limit_exceeded_handler(
@@ -24,17 +34,6 @@ def rate_limit_exceeded_handler(
 app.add_exception_handler(
     RateLimitExceeded,
     rate_limit_exceeded_handler,
-)
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=[
-        "http://127.0.0.1:5500",
-        "http://localhost:5500",
-    ],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
 )
 
 app.include_router(auth.router)

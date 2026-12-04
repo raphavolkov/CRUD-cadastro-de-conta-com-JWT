@@ -45,6 +45,7 @@ class AccessLog(Base):
             "user_id",
             unique=True,
             sqlite_where=text("logout_at IS NULL"),
+            postgresql_where=text("logout_at IS NULL"),
         ),
     )
 

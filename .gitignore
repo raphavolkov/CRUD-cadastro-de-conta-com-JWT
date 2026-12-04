@@ -14,6 +14,8 @@ venv/
 
 # Banco de dados
 *.db
+*.sqlite
+*.sqlite3
 
 # IDE
 .vscode/
@@ -35,3 +37,8 @@ htmlcov/
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
+
+# Backups locais de correcoes de codificacao
+backup-encoding-*/
+*.encoding-backup.*
+*.before-utf8-fix.*

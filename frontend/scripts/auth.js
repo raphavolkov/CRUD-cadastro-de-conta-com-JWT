@@ -1,5 +1,5 @@
 (() => {
-  const API_BASE_URL = "http://127.0.0.1:8000";
+  const API_BASE_URL = (window.APP_CONFIG?.API_BASE_URL || "http://127.0.0.1:8000").replace(/\/+$/, "");
   const LOGIN_PAGE_URL = "./login.html";
   const DASHBOARD_PAGE_URL = "./dashboard.html";
 

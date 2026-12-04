@@ -19,9 +19,10 @@ def upgrade() -> None:
             CREATE TABLE IF NOT EXISTS users (
                 id VARCHAR(36) PRIMARY KEY,
                 name VARCHAR NOT NULL,
-                email VARCHAR NOT NULL UNIQUE,
+                email VARCHAR NOT NULL,
+                CONSTRAINT uq_users_email UNIQUE (email),
                 password_hash VARCHAR NOT NULL,
-                created_at DATETIME NOT NULL
+                created_at TIMESTAMP NOT NULL
             )
             """)
     )
@@ -31,8 +32,8 @@ def upgrade() -> None:
             CREATE TABLE IF NOT EXISTS access_logs (
                 id VARCHAR(36) PRIMARY KEY,
                 user_id VARCHAR(36) NOT NULL,
-                login_at DATETIME NOT NULL,
-                logout_at DATETIME
+                login_at TIMESTAMP NOT NULL,
+                logout_at TIMESTAMP
             )
             """)
     )
