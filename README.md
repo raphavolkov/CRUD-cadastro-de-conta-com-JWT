@@ -4,6 +4,26 @@ API REST para cadastro e autenticação de usuários, desenvolvida com Python e 
 
 O projeto implementa autenticação JWT com Access Token e Refresh Token, gerenciamento de sessões, histórico de acessos e mecanismos de proteção contra tentativas excessivas de autenticação.
 
+A aplicação possui frontend web em HTML, CSS e JavaScript, backend desenvolvido com FastAPI e persistência de dados com SQLAlchemy. Também está publicada na nuvem, utilizando Cloudflare Pages, Render e Supabase PostgreSQL.
+
+## Aplicação em produção
+
+| Serviço             | Plataforma        | Endereço                                                      |
+| ------------------- | ----------------- | ------------------------------------------------------------- |
+| Frontend            | Cloudflare Pages  | https://crud-cadastro-de-conta-com-jwt.pages.dev              |
+| Backend             | Render            | https://crud-api-bwco.onrender.com                            |
+| Documentação da API | FastAPI / Swagger | https://crud-api-bwco.onrender.com/docs                       |
+| Repositório         | GitHub            | https://github.com/raphavolkov/CRUD-cadastro-de-conta-com-JWT |
+
+### Arquitetura de produção
+
+- **Cloudflare Pages:** hospedagem do frontend estático.
+- **Render:** hospedagem da API desenvolvida com FastAPI.
+- **Supabase:** banco de dados PostgreSQL utilizado em produção.
+- **GitHub:** versionamento do código-fonte e integração com os serviços de deploy.
+
+O Cloudflare Pages e o Render estão conectados ao repositório GitHub e configurados para acompanhar a branch `deploy/production`. Novas alterações enviadas para essa branch podem iniciar automaticamente novos processos de build e publicação.
+
 ## Tecnologias utilizadas
 
 ### Backend
@@ -11,7 +31,9 @@ O projeto implementa autenticação JWT com Access Token e Refresh Token, gerenc
 - **Python 3.14** — linguagem de programação.
 - **FastAPI** — construção da API REST.
 - **SQLAlchemy** — ORM e persistência de dados.
-- **SQLite** — banco de dados.
+- **SQLite** — banco de dados utilizado no ambiente local.
+- **PostgreSQL** — banco de dados utilizado em produção.
+- **Supabase** — serviço de hospedagem do PostgreSQL.
 - **Alembic** — gerenciamento de migrations.
 - **Pydantic** — validação e serialização de dados.
 - **Python-JOSE** — criação e validação de tokens JWT.
@@ -24,6 +46,13 @@ O projeto implementa autenticação JWT com Access Token e Refresh Token, gerenc
 - CSS3
 - JavaScript
 - Tailwind CSS
+
+### Infraestrutura e deploy
+
+- **GitHub** — versionamento e integração contínua.
+- **Cloudflare Pages** — hospedagem do frontend.
+- **Render** — hospedagem do backend.
+- **Supabase PostgreSQL** — banco de dados de produção.
 
 ### Testes e qualidade
 
@@ -49,7 +78,7 @@ O projeto implementa autenticação JWT com Access Token e Refresh Token, gerenc
 - Histórico de acessos com paginação.
 - Rate limiting nos endpoints de cadastro, login e renovação de tokens.
 - Validação de dados com Pydantic.
-- Gerenciamento de estrutura do banco por meio de migrations com Alembic.
+- Gerenciamento da estrutura do banco por meio de migrations com Alembic.
 - Atualização parcial do próprio cadastro (nome, e-mail e/ou senha).
 - Verificação de unicidade do e-mail durante a atualização.
 - Revogação das sessões e dos Refresh Tokens ativos quando a senha é alterada.
@@ -64,12 +93,6 @@ Projeto Login/
 ├── backend/
 │   ├── alembic/
 │   │   ├── versions/
-│   │   │   ├── 573772928157_add_session_fields_and_active_session_.py
-│   │   │   ├── 6c82caf2057c_add_refresh_tokens_table.py
-│   │   │   ├── 814b28e6e84f_torna_expiracao_da_sessao_obrigatoria.py
-│   │   │   ├── ad373fe7fd17_corrige_restricoes_e_indice_de_usuarios.py
-│   │   │   └── dcb2d04744a5_initial_schema.py
-│   │   ├── README
 │   │   ├── env.py
 │   │   └── script.py.mako
 │   │
@@ -77,13 +100,12 @@ Projeto Login/
 │   │   ├── core/
 │   │   │   └── config.py
 │   │   ├── repositories/
-│   │   │   ├── __init__.py
 │   │   │   └── auth_repository.py
 │   │   ├── routers/
-│   │   │   ├── __init__.py
 │   │   │   └── auth.py
 │   │   ├── services/
 │   │   │   └── auth_service.py
+│   │   ├── tests/
 │   │   ├── database.py
 │   │   ├── limiter.py
 │   │   ├── main.py
@@ -108,13 +130,18 @@ Projeto Login/
 ├── frontend/
 │   ├── css/
 │   │   └── style.css
+│   ├── imgs/
 │   ├── pages/
 │   │   ├── dashboard.html
 │   │   ├── index.html
 │   │   ├── login.html
+│   │   ├── profile.html
 │   │   └── register.html
 │   ├── scripts/
-│   │   └── app.js
+│   │   ├── app.js
+│   │   ├── auth.js
+│   │   ├── config.js
+│   │   └── profile.js
 │   └── .prettierrc
 │
 ├── .gitignore
@@ -133,7 +160,7 @@ Projeto Login/
 | Security     | Gerencia senhas, JWT e autenticação das sessões.       |
 | Core         | Centraliza as configurações da aplicação.              |
 
-## Configuração e instalação
+## Configuração e instalação local
 
 ### 1. Pré-requisitos
 
@@ -142,7 +169,7 @@ Antes de começar, instale:
 - **Python 3.14** — versão utilizada no desenvolvimento e nos testes do projeto.
 - **Git** — para clonar o repositório.
 - **Navegador moderno** — para acessar a aplicação.
-- **Visual Studio Code** (opcional) — com a extensão Live Server, caso prefira utilizá-la para servir o frontend.
+- **Visual Studio Code** (opcional).
 
 Confira a versão do Python:
 
@@ -150,7 +177,7 @@ Confira a versão do Python:
 python --version
 ```
 
-No Linux e macOS, caso o comando `python` não esteja disponível:
+No Linux e macOS:
 
 ```bash
 python3.14 --version
@@ -165,7 +192,7 @@ cd CRUD-cadastro-de-conta-com-JWT
 
 ### 3. Criar e ativar o ambiente virtual
 
-A partir da raiz do projeto, entre no diretório do backend:
+Entre no diretório do backend:
 
 ```bash
 cd backend
@@ -178,13 +205,11 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
 
-Caso o PowerShell bloqueie a ativação do ambiente virtual, execute o comando abaixo na mesma janela e tente ativar novamente:
+Caso o PowerShell bloqueie a ativação:
 
 ```powershell
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
 ```
-
-Essa configuração vale somente para o processo atual do PowerShell.
 
 **Linux e macOS:**
 
@@ -193,18 +218,14 @@ python3.14 -m venv .venv
 source .venv/bin/activate
 ```
 
-Após a ativação, o terminal deverá indicar que o ambiente virtual está ativo, normalmente exibindo `(.venv)`.
-
 ### 4. Instalar as dependências
 
-Com o ambiente virtual ativo, execute:
+Com o ambiente virtual ativo:
 
 ```bash
 python -m pip install --upgrade pip
 python -m pip install -r requirements-dev.txt
 ```
-
-O arquivo `requirements-dev.txt` instala as dependências da aplicação e as ferramentas utilizadas no desenvolvimento e nos testes.
 
 ### 5. Configurar as variáveis de ambiente
 
@@ -222,15 +243,15 @@ Copy-Item .env.example .env
 cp .env.example .env
 ```
 
-Gere uma chave secreta com o Python:
+Gere uma chave secreta:
 
 ```bash
 python -c "import secrets; print(secrets.token_urlsafe(32))"
 ```
 
-Copie o valor gerado e substitua o conteúdo de `SECRET_KEY` no arquivo `.env`.
+Configure o arquivo `.env` conforme o ambiente utilizado.
 
-Exemplo de configuração:
+Exemplo:
 
 ```dotenv
 SECRET_KEY=sua_chave_secreta_gerada_aqui
@@ -243,7 +264,7 @@ REFRESH_TOKEN_EXPIRE_DAYS=7
 
 ### 6. Criar e atualizar o banco de dados
 
-Com o ambiente virtual ativo e ainda dentro do diretório `backend`, execute:
+Com o ambiente virtual ativo e dentro do diretório `backend`, execute:
 
 ```bash
 alembic upgrade head
@@ -251,10 +272,10 @@ alembic upgrade head
 
 O comando aplica as migrações pendentes do Alembic e cria ou atualiza a estrutura do banco de dados.
 
-Outros comandos úteis do Alembic:
+Outros comandos úteis:
 
 ```bash
-# Consultar a revisão atual do banco
+# Consultar a revisão atual
 alembic current
 
 # Consultar o histórico de migrações
@@ -264,69 +285,203 @@ alembic history
 alembic revision -m "descricao_da_migration"
 ```
 
-O projeto utiliza SQLite. O arquivo do banco é armazenado em:
+No ambiente local, o projeto pode utilizar SQLite, conforme a configuração do banco de dados.
 
-```text
-backend/data/database.db
-```
-
-O diretório necessário é criado automaticamente quando a aplicação ou as migrações inicializam o banco de dados.
+Em produção, a persistência é realizada com PostgreSQL hospedado no Supabase, configurado por meio da variável `DATABASE_URL`.
 
 ### 7. Iniciar o backend
 
-Ainda no diretório `backend`, execute:
+Ainda no diretório `backend`:
 
 ```bash
 uvicorn app.main:app --reload
 ```
 
-Por padrão, a API ficará disponível em:
+A API ficará disponível em:
 
-- **API:** http://127.0.0.1:8000
-- **Documentação Swagger:** http://127.0.0.1:8000/docs
-- **Documentação ReDoc:** http://127.0.0.1:8000/redoc
-
-Mantenha esse terminal aberto enquanto estiver utilizando a aplicação.
+- API: http://127.0.0.1:8000
+- Swagger: http://127.0.0.1:8000/docs
+- ReDoc: http://127.0.0.1:8000/redoc
 
 ### 8. Iniciar o frontend
 
-O frontend é composto por arquivos estáticos HTML, CSS e JavaScript. Não é necessário instalar Node.js ou utilizar npm.
-
-Abra um **novo terminal na raiz do projeto** e execute:
+Abra um novo terminal na raiz do projeto e execute:
 
 ```bash
 python -m http.server 5500 --directory frontend
 ```
 
-Acesse a aplicação pelo navegador:
+Acesse:
 
 http://127.0.0.1:5500/pages/index.html
 
-Como alternativa, é possível utilizar a extensão Live Server do Visual Studio Code, desde que o frontend seja servido na porta `5500` e pela origem `http://127.0.0.1`.
+O frontend é composto por arquivos estáticos HTML, CSS e JavaScript. Não é necessário instalar Node.js ou utilizar npm.
 
-**Observação sobre CORS:** o backend está configurado para aceitar as origens `http://127.0.0.1:5500` e `http://localhost:5500`. Caso utilize outra origem ou porta, será necessário ajustar a configuração de CORS em `backend/app/main.py`. Se alterar o endereço da API, atualize também `API_BASE_URL` em `frontend/scripts/app.js`.
+**Observação sobre CORS:** o backend precisa permitir a origem utilizada pelo frontend. No ambiente local, as origens configuradas são `http://127.0.0.1:5500` e `http://localhost:5500`.
 
-### 9. Acessar a aplicação
+O endereço da API é definido em `frontend/scripts/config.js`. O arquivo identifica automaticamente o ambiente local ou de produção.
 
-Com o backend e o frontend em execução, acesse:
+## Deploy em produção
 
-http://127.0.0.1:5500/pages/index.html
+A aplicação está publicada utilizando três serviços independentes, integrados ao GitHub.
 
-A partir dessa página, será possível utilizar as funcionalidades de cadastro, autenticação e gerenciamento disponibilizadas pela aplicação.
+### 1. Banco de dados — Supabase
+
+O Supabase fornece o PostgreSQL utilizado pelo backend em produção.
+
+Configurações importantes:
+
+- Banco de dados: PostgreSQL.
+- Conexão: configurada por meio de `DATABASE_URL`.
+- SSL: exigido na conexão de produção.
+- Estrutura do banco: gerenciada pelo Alembic.
+
+A URL de conexão deve ser cadastrada como variável de ambiente no Render, sem ser exposta no código-fonte.
+
+Formato de referência:
+
+```dotenv
+DATABASE_URL=postgresql+psycopg://USUARIO:SENHA@HOST:5432/postgres?sslmode=require
+```
+
+Nunca publique a senha ou a URL real de conexão no GitHub.
+
+### 2. Backend — Render
+
+O backend FastAPI está hospedado no Render.
+
+**Endereço da API:**
+
+https://crud-api-bwco.onrender.com
+
+**Documentação Swagger:**
+
+https://crud-api-bwco.onrender.com/docs
+
+Configuração utilizada no serviço:
+
+| Configuração   | Valor                                                                      |
+| -------------- | -------------------------------------------------------------------------- |
+| Tipo           | Web Service                                                                |
+| Linguagem      | Python                                                                     |
+| Branch         | `deploy/production`                                                        |
+| Root Directory | `backend/`                                                                 |
+| Build Command  | `pip install -r requirements.txt`                                          |
+| Start Command  | `alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT` |
+
+As migrations são aplicadas durante a inicialização do serviço, antes de iniciar o servidor Uvicorn.
+
+#### Variáveis de ambiente do Render
+
+As configurações sensíveis são cadastradas no painel do Render, em Environment Variables.
+
+| Variável                      | Finalidade                               |
+| ----------------------------- | ---------------------------------------- |
+| `DATABASE_URL`                | Conexão com o PostgreSQL do Supabase.    |
+| `SECRET_KEY`                  | Chave secreta utilizada na autenticação. |
+| `ALGORITHM`                   | Algoritmo de assinatura JWT.             |
+| `ACCESS_TOKEN_EXPIRE_MINUTES` | Tempo de validade do Access Token.       |
+| `REFRESH_TOKEN_EXPIRE_DAYS`   | Tempo de validade do Refresh Token.      |
+| `CORS_ORIGINS`                | Origens autorizadas a acessar a API.     |
+
+Configuração de referência para CORS:
+
+```dotenv
+CORS_ORIGINS=https://crud-cadastro-de-conta-com-jwt.pages.dev
+```
+
+Os valores reais das variáveis devem ser configurados diretamente no painel do Render. Segredos não devem ser armazenados no repositório.
+
+### 3. Frontend — Cloudflare Pages
+
+O frontend está hospedado no Cloudflare Pages.
+
+**Endereço da aplicação:**
+
+https://crud-cadastro-de-conta-com-jwt.pages.dev
+
+Configurações utilizadas:
+
+| Configuração           | Valor                                        |
+| ---------------------- | -------------------------------------------- |
+| Framework preset       | None                                         |
+| Repositório            | `raphavolkov/CRUD-cadastro-de-conta-com-JWT` |
+| Branch de produção     | `deploy/production`                          |
+| Root Directory         | `frontend`                                   |
+| Build Output Directory | `dist`                                       |
+| Build Command          | Comando de preparação dos arquivos estáticos |
+
+Comando de build utilizado:
+
+```bash
+mkdir -p dist && cp pages/index.html pages/login.html pages/register.html pages/dashboard.html pages/profile.html dist/ && cp -R css scripts dist/ && if [ -d imgs ]; then cp -R imgs dist/; fi
+```
+
+O processo prepara os arquivos HTML, CSS e JavaScript em um diretório `dist`, que é utilizado como saída da publicação.
+
+Os deploys são integrados ao GitHub e executados automaticamente quando há alterações na branch de produção.
+
+### 4. Configuração do frontend para produção
+
+O arquivo `frontend/scripts/config.js` identifica se a aplicação está sendo executada localmente ou em produção.
+
+Em ambiente local, utiliza:
+
+```text
+http://127.0.0.1:8000
+```
+
+Em produção, utiliza:
+
+```text
+https://crud-api-bwco.onrender.com
+```
+
+Essa configuração permite utilizar o mesmo código-fonte nos dois ambientes, sem precisar alterar manualmente o endereço da API a cada publicação.
+
+### 5. Fluxo de publicação
+
+O fluxo de deploy utilizado pelo projeto é:
+
+```text
+Desenvolvimento local
+        |
+        v
+      Git
+        |
+        v
+     GitHub
+        |
+        v
+  deploy/production
+        |
+        +---------------------+
+        |                     |
+        v                     v
+  Cloudflare Pages          Render
+        |                     |
+        v                     v
+     Frontend              FastAPI
+                              |
+                              v
+                       Supabase PostgreSQL
+```
+
+O GitHub centraliza o código-fonte, enquanto o Cloudflare Pages e o Render realizam as publicações de forma independente.
 
 ## Endpoints da API
 
 Prefixo: `/api/auth`
 
-| Método | Endpoint    | Descrição                                                | Autenticação  |
-| ------ | ----------- | -------------------------------------------------------- | ------------- |
-| POST   | `/register` | Cadastra um usuário.                                     | Não           |
-| POST   | `/login`    | Autentica um usuário.                                    | Não           |
-| GET    | `/me`       | Retorna os dados do usuário autenticado.                 | Sim           |
-| POST   | `/logout`   | Encerra a sessão atual.                                  | Sim           |
-| POST   | `/refresh`  | Renova os tokens de autenticação.                        | Refresh Token |
-| GET    | `/logs`     | Consulta o histórico de acessos.                         | Sim           |
-| PATCH  | `/me`       | Atualiza parcialmente o cadastro do usuário autenticado. | Sim           |
+| Método | Endpoint    | Descrição                                | Autenticação  |
+| ------ | ----------- | ---------------------------------------- | ------------- |
+| POST   | `/register` | Cadastra um usuário.                     | Não           |
+| POST   | `/login`    | Autentica um usuário.                    | Não           |
+| GET    | `/me`       | Retorna os dados do usuário autenticado. | Sim           |
+| POST   | `/logout`   | Encerra a sessão atual.                  | Sim           |
+| POST   | `/refresh`  | Renova os tokens de autenticação.        | Refresh Token |
+| GET    | `/logs`     | Consulta o histórico de acessos.         | Sim           |
+| PATCH  | `/me`       | Atualiza parcialmente o cadastro.        | Sim           |
 
 ### Exemplos de requisições
 
@@ -370,7 +525,7 @@ Atualizar nome e e-mail:
 }
 ```
 
-Também é possível atualizar somente a senha:
+Atualizar somente a senha:
 
 ```json
 {
@@ -394,7 +549,7 @@ O projeto implementa diferentes mecanismos para proteger a autenticação e o ge
 
 - **Argon2:** armazenamento seguro de senhas por meio de hash.
 - **JWT:** tokens assinados para autenticação.
-- **Separação de tokens:** Access Token e Refresh Token possuem finalidades distintas e são validados conforme seu tipo.
+- **Separação de tokens:** Access Token e Refresh Token possuem finalidades distintas.
 - **JTI:** identificador único para cada token.
 - **SHA-256:** os Refresh Tokens são armazenados em formato hash.
 - **Rotação de tokens:** a renovação gera novos tokens e atualiza o registro correspondente.
@@ -402,6 +557,7 @@ O projeto implementa diferentes mecanismos para proteger a autenticação e o ge
 - **Restrição de sessão:** impede a manutenção de múltiplas sessões ativas para o mesmo usuário.
 - **Logout:** encerra a sessão atual e impede sua reutilização.
 - **Rate limiting:** limita tentativas de cadastro, login e renovação de tokens.
+- **CORS:** restringe as origens autorizadas a acessar a API.
 
 ## Testes automatizados
 
@@ -427,13 +583,13 @@ Para verificar a qualidade do código:
 ruff check .
 ```
 
-**Resultado da última execução:** 155 testes aprovados, com 100% de cobertura de código e branches.
+**Resultado da última execução registrada:** 155 testes aprovados.
 
 ## Observações
 
-Este projeto foi desenvolvido com finalidade de aprendizado e demonstração de práticas de desenvolvimento backend, organização de código, autenticação e testes automatizados.
+Este projeto foi desenvolvido com finalidade de aprendizado e demonstração de práticas de desenvolvimento backend, organização de código, autenticação, persistência de dados, testes automatizados e publicação de aplicações web.
 
-Apesar dos mecanismos de segurança implementados, antes de utilizar a aplicação em produção é necessário revisar aspectos como:
+Apesar dos mecanismos de segurança implementados, antes de utilizar a aplicação em um ambiente comercial ou com dados sensíveis, é necessário revisar aspectos como:
 
 - Armazenamento de tokens no frontend, atualmente realizado com `localStorage`.
 - Estratégia de proteção contra ataques XSS e CSRF, conforme o mecanismo de armazenamento escolhido.
@@ -444,4 +600,4 @@ Apesar dos mecanismos de segurança implementados, antes de utilizar a aplicaç�
 
 ---
 
-Desenvolvido com Python, FastAPI e JavaScript.
+Desenvolvido com Python, FastAPI, SQLAlchemy, PostgreSQL e JavaScript.
